@@ -114,7 +114,7 @@ Paste the result in place of `PUT_YOUR_OWN_RANDOM_SECRET_KEY_HERE`.
 
 ### 5. Run the app
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 The app will be available at `http://127.0.0.1:8000`.
 
@@ -139,11 +139,6 @@ The app will be available at `http://127.0.0.1:8000`.
 
 ---
 
-## 📄 License
-
-Add your preferred license here (e.g., MIT).
-
----
 
 ## 🙋 Contributing
 
