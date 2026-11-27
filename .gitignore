@@ -1,0 +1,16 @@
+
+__pycache__/
+*.py[cod]
+.env
+venv/
+.venv/
+
+# Ignore audio files
+/static/audio/*
+
+# Ignore face images
+/static/face_images/*
+
+# Keep the folders on GitHub
+!/static/audio/.gitkeep
+!/static/face_images/.gitkeep

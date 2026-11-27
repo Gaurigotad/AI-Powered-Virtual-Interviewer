@@ -1,0 +1,637 @@
+<!-- ============================================================
+     HR INTERVIEW PAGE  (included from index.html)
+     Upload resume -> scan -> HR interview -> report, all on this page.
+     All classes/ids are prefixed "hr" so they never clash with the dashboard or Bootstrap.
+     ============================================================ -->
+<script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<style>
+    #hr-interview .hr-hidden { display: none !important; }
+
+    /* ---------- cards / form ---------- */
+    .hr-card { background: #fff; border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .hr-upload-wrap { display: grid; grid-template-columns: 7fr 5fr; gap: 24px; align-items: start; }
+    .hr-card h2 { font-size: 20px; font-weight: 700; color: #1f2937; margin-bottom: 4px; }
+    .hr-card .hr-sub { color: #6b7280; font-size: 14px; margin-bottom: 20px; }
+    .hr-label { display: block; font-size: 13px; font-weight: 600; color: #4b5563; margin: 18px 0 8px; }
+    .hr-input { width: 100%; padding: 12px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; color: #1f2937; outline: none; background: #fff; }
+    .hr-input:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+    .hr-drop { border: 2px dashed #c7d2fe; background: #f8f9ff; border-radius: 12px; padding: 36px 16px; text-align: center; cursor: pointer; transition: all .25s; color: #4b5563; }
+    .hr-drop:hover, .hr-drop.hr-drag { border-color: #6366f1; background: #eef2ff; }
+    .hr-drop .hr-drop-icon { font-size: 36px; }
+    .hr-drop .hr-hint { color: #9ca3af; font-size: 13px; margin-top: 6px; }
+    .hr-drop .hr-file { color: #059669; font-weight: 600; margin-top: 10px; word-break: break-all; }
+    .hr-error { margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-size: 14px; border-left: 4px solid #ef4444; }
+    .hr-btn { border: none; border-radius: 8px; padding: 12px 22px; font-weight: 600; font-size: 15px; cursor: pointer; transition: all .3s ease; color: #fff; }
+    .hr-btn-primary { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .hr-btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(79,70,229,.4); }
+    .hr-btn-light { background: #e0e7ff; color: #4338ca; }
+    .hr-btn-light:hover:not(:disabled) { background: #c7d2fe; }
+    .hr-btn-danger { background: #ef4444; }
+    .hr-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    .hr-steps { list-style: none; counter-reset: s; }
+    .hr-steps li { counter-increment: s; position: relative; padding: 0 0 18px 44px; font-size: 14px; color: #4b5563; line-height: 1.5; }
+    .hr-steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; }
+    .hr-steps li b { display: block; color: #1f2937; font-size: 15px; }
+    .hr-note { margin-top: 6px; font-size: 13px; color: #6b7280; background: #f8f9fc; border-radius: 8px; padding: 10px 14px; line-height: 1.6; }
+
+    /* ---------- scanning ---------- */
+    .hr-scan { text-align: center; padding: 80px 20px; }
+    .hr-spinner { width: 52px; height: 52px; border-radius: 50%; border: 5px solid #e0e7ff; border-top-color: #7c3aed; animation: hr-spin 1s linear infinite; margin: 0 auto 22px; }
+    @keyframes hr-spin { to { transform: rotate(360deg); } }
+    #hrScanText { font-size: 17px; color: #4b5563; }
+
+    /* ---------- interview ---------- */
+    .hr-layout { display: grid; grid-template-columns: minmax(260px, 4fr) 7fr; gap: 24px; align-items: start; }
+    .hr-avatar { position: sticky; top: 0; }
+    .hr-avatar model-viewer { width: 100%; height: 70vh; min-height: 440px; border-radius: 12px; background: radial-gradient(circle at 50% 20%, #eef2ff, #c7d2fe); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .hr-speaking { position: absolute; left: 14px; bottom: 14px; padding: 6px 14px; border-radius: 20px; background: #fff; color: #6d28d9; font-size: 12px; font-weight: 700; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+    .hr-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .hr-profile { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 16px 20px; }
+    .hr-profile .hr-who { font-weight: 700; color: #1f2937; font-size: 16px; }
+    .hr-profile .hr-headline { flex-basis: 100%; color: #6b7280; font-size: 13px; }
+    .hr-chip { background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .hr-stages { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hr-pill { flex: 1 1 0; min-width: 100px; text-align: center; padding: 9px 6px; font-size: 12px; font-weight: 600; border-radius: 8px; background: #fff; color: #9ca3af; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .hr-pill.hr-done { color: #059669; background: #ecfdf5; }
+    .hr-pill.hr-active { color: #fff; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+    .hr-meta { display: flex; justify-content: space-between; font-size: 13px; color: #6b7280; margin-bottom: 6px; }
+    .hr-bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; }
+    .hr-bar > div { height: 100%; width: 0; background: linear-gradient(90deg, #4f46e5, #7c3aed); transition: width .4s ease; }
+    .hr-cam { position: relative; height: 210px; border-radius: 12px; overflow: hidden; background: #111827; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    #hrVideo { width: 100%; height: 100%; object-fit: cover; display: block; transform: scaleX(-1); }
+    #hrCanvas { display: none; }
+    .hr-ind { position: absolute; padding: 6px 13px; border-radius: 20px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,.92); }
+    #hrSecurity { top: 10px; right: 10px; }
+    #hrConfidence { bottom: 10px; left: 10px; color: #059669; }
+    .hr-ok { color: #059669; } .hr-warn { color: #d97706; } .hr-bad { color: #dc2626; }
+    .hr-q { border-left: 4px solid #7c3aed; min-height: 100px; padding: 18px 22px; }
+    .hr-q .hr-tag { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #7c3aed; margin-bottom: 6px; display: block; }
+    .hr-q .hr-tag.hr-follow { color: #d97706; }
+    #hrAck { color: #6b7280; font-size: 14px; font-style: italic; margin-bottom: 6px; }
+    #hrQuestion { font-size: 19px; line-height: 1.5; color: #1f2937; font-weight: 500; }
+    #hrAnswer { width: 100%; height: 130px; resize: none; border: 1px solid #d1d5db; border-radius: 12px; padding: 14px; font-size: 15px; font-family: inherit; outline: none; background: #fff; color: #1f2937; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    #hrAnswer:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,.15); }
+    .hr-btn-row { display: flex; gap: 10px; }
+    .hr-btn-row .hr-btn { flex: 1; }
+
+    .hr-modal { position: fixed; inset: 0; background: rgba(17,24,39,.6); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
+    .hr-modal-box { background: #fff; border-radius: 12px; padding: 26px; width: 440px; max-width: 100%; border-top: 5px solid #ef4444; }
+    .hr-modal-box h3 { margin-bottom: 10px; color: #1f2937; }
+    .hr-modal-box p { white-space: pre-wrap; color: #4b5563; margin-bottom: 18px; line-height: 1.5; }
+    .hr-overlay { position: fixed; inset: 0; background: rgba(245,247,251,.95); z-index: 9000; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #4b5563; font-size: 18px; }
+
+    /* ---------- report ---------- */
+    .hr-report { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); overflow: hidden; }
+    .hr-report-head { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff; padding: 32px; text-align: center; }
+    .hr-report-head h2 { color: #fff; font-size: 30px; margin-bottom: 6px; }
+    .hr-report-head p { opacity: .9; }
+    .hr-report-body { padding: 32px; }
+    .hr-cand { background: #f8f9ff; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+    .hr-cand .hr-n { font-weight: 700; font-size: 18px; color: #1f2937; }
+    .hr-cand .hr-h { color: #6b7280; font-size: 14px; margin: 2px 0 8px; }
+    .hr-cand .hr-chip { margin-right: 4px; }
+    .hr-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #e5e7eb; font-size: 15px; }
+    .hr-row span:first-child { color: #6b7280; font-weight: 500; }
+    .hr-row span:last-child { color: #1f2937; font-weight: 600; }
+    .hr-scores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
+    .hr-score { background: linear-gradient(135deg, #f5f7fa 0%, #e0e7ff 100%); border-radius: 12px; padding: 22px; text-align: center; transition: transform .3s; }
+    .hr-score:hover { transform: translateY(-4px); }
+    .hr-score h4 { font-size: 14px; color: #6b7280; font-weight: 600; margin-bottom: 6px; }
+    .hr-score div { font-size: 38px; font-weight: 700; color: #4f46e5; }
+    .hr-verdict { display: inline-block; padding: 7px 18px; border-radius: 20px; font-weight: 700; font-size: 14px; }
+    .hr-verdict.hr-strong { background: #d1fae5; color: #065f46; }
+    .hr-verdict.hr-potential { background: #fef3c7; color: #92400e; }
+    .hr-verdict.hr-needs { background: #fee2e2; color: #991b1b; }
+    .hr-summary { background: #f8f9ff; border-left: 4px solid #6366f1; border-radius: 8px; padding: 18px 20px; margin-bottom: 24px; }
+    .hr-summary h3 { font-size: 17px; margin-bottom: 8px; color: #1f2937; }
+    .hr-summary p { color: #4b5563; line-height: 1.6; margin-bottom: 6px; }
+    .hr-sec { margin-bottom: 24px; }
+    .hr-sec h3 { font-size: 19px; font-weight: 700; color: #4f46e5; margin-bottom: 12px; }
+    .hr-list { list-style: none; }
+    .hr-list li { padding: 12px 16px; margin-bottom: 8px; border-radius: 8px; line-height: 1.5; background: #f0fdf4; border-left: 4px solid #22c55e; color: #1f2937; }
+    .hr-list li.hr-lag { background: #fef2f2; border-left-color: #ef4444; }
+    .hr-list li.hr-rec { background: #eef2ff; border-left-color: #6366f1; }
+    .hr-stage-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+    .hr-stage-row .hr-lbl { width: 150px; font-weight: 600; color: #4b5563; }
+    .hr-stage-row .hr-bar { flex: 1; }
+    .hr-stage-row .hr-bar > div { transition: none; }
+    .hr-stage-row .hr-val { width: 46px; text-align: right; font-weight: 700; color: #4f46e5; }
+    details.hr-qa { border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; }
+    details.hr-qa summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: #1f2937; display: flex; gap: 12px; justify-content: space-between; font-size: 14px; }
+    details.hr-qa summary .hr-s { color: #4f46e5; white-space: nowrap; }
+    details.hr-qa .hr-qa-body { padding: 0 16px 14px; font-size: 14px; color: #4b5563; line-height: 1.55; }
+    details.hr-qa .hr-qa-body .hr-a { background: #f8f9fc; border-radius: 8px; padding: 10px 12px; margin: 8px 0; white-space: pre-wrap; }
+    .hr-stg { font-size: 11px; font-weight: 700; color: #7c3aed; text-transform: uppercase; }
+    .hr-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+    .hr-actions .hr-btn { flex: 1; min-width: 170px; }
+
+    /* ---------- previous reports list ---------- */
+    .hr-hist-row { display: flex; align-items: center; gap: 16px; padding: 14px 16px; border-radius: 10px; border: 1px solid #e5e7eb; margin-bottom: 10px; cursor: pointer; transition: all .25s; border-left: 4px solid #4f46e5; }
+    .hr-hist-row:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgba(79,70,229,.2); }
+    .hr-hist-main { flex: 1; min-width: 0; }
+    .hr-hist-title { font-weight: 600; color: #1f2937; font-size: 15px; }
+    .hr-hist-sub { color: #6b7280; font-size: 13px; margin-top: 2px; }
+    .hr-hist-score { font-size: 22px; font-weight: 700; color: #4f46e5; min-width: 64px; text-align: right; }
+    .hr-hist-empty { text-align: center; color: #6b7280; padding: 18px; font-size: 14px; }
+    .hr-hist-row .hr-verdict { font-size: 12px; padding: 4px 12px; }
+
+    @media (max-width: 1100px) {
+        .hr-upload-wrap, .hr-layout { grid-template-columns: 1fr; }
+        .hr-avatar { position: static; }
+        .hr-avatar model-viewer { height: 320px; min-height: 0; }
+        .hr-scores { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div id="hr-interview" class="page">
+
+    <div class="page-header" id="hrHeader">
+        <h1>HR Interview</h1>
+        <p>Upload your resume and take a complete HR interview, just like the real thing</p>
+    </div>
+
+    <!-- 1. UPLOAD -->
+    <div id="hrUpload" class="hr-upload-wrap">
+        <div class="hr-card">
+            <h2>Upload your resume</h2>
+            <p class="hr-sub">We'll scan it and ask questions about your own projects, skills and experience.</p>
+
+            <label class="hr-label" for="hrRole">Role you're applying for (optional)</label>
+            <input id="hrRole" class="hr-input" maxlength="80" placeholder="e.g. Machine Learning Engineer">
+
+            <label class="hr-label">Your resume</label>
+            <div id="hrDrop" class="hr-drop" tabindex="0">
+                <div class="hr-drop-icon">📄</div>
+                <div>Drag &amp; drop your resume here, or <u>browse</u></div>
+                <div class="hr-hint">PDF, DOCX or TXT · max 5 MB</div>
+                <div id="hrFileName" class="hr-file"></div>
+            </div>
+            <input id="hrFile" type="file" accept=".pdf,.docx,.txt" class="hr-hidden">
+
+            <div id="hrUploadError" class="hr-error hr-hidden"></div>
+
+            <button id="hrStartBtn" class="hr-btn hr-btn-primary" style="width:100%;margin-top:22px" disabled>Scan Resume &amp; Start Interview →</button>
+        </div>
+
+        <div class="hr-card">
+            <h2>How it works</h2>
+            <p class="hr-sub">A full HR round in about 15 minutes</p>
+            <ul class="hr-steps">
+                <li><b>Resume scan</b>Your skills, projects and experience are picked out automatically.</li>
+                <li><b>HR interview</b>Introduction, resume deep-dive, technical, behavioral and closing questions, with follow-ups.</li>
+                <li><b>Instant report</b>Scores, strengths, weak spots and next steps appear right here when you finish.</li>
+            </ul>
+            <div class="hr-note">🎥 Camera and 🎙 microphone are used for the face check and confidence score.<br>🗣 Questions are spoken aloud. You can answer by voice or by typing.</div>
+        </div>
+
+        <div class="hr-card" style="grid-column: 1 / -1">
+            <h2>Your HR interview reports</h2>
+            <p class="hr-sub">Every HR interview you complete is saved here. Click one to open its full report.</p>
+            <div id="hrHistory"><div class="hr-hist-empty">Loading…</div></div>
+        </div>
+    </div>
+
+    <!-- 2. SCANNING -->
+    <div id="hrScan" class="hr-card hr-scan hr-hidden">
+        <div class="hr-spinner"></div>
+        <div id="hrScanText">Reading your resume…</div>
+    </div>
+
+    <!-- 3. INTERVIEW -->
+    <div id="hrInterviewView" class="hr-layout hr-hidden">
+        <div class="hr-avatar">
+            <model-viewer src="/static/model.glb" camera-orbit="-25deg 90deg 2m" camera-target="0m 1.5m 0m"
+                field-of-view="5deg" shadow-intensity="1" disable-zoom disable-pan disable-tap autoplay environment-image="neutral"></model-viewer>
+            <div id="hrSpeaking" class="hr-speaking hr-hidden">🔊 Interviewer speaking…</div>
+        </div>
+
+        <div class="hr-right">
+            <div class="hr-card hr-profile" id="hrProfile"></div>
+            <div class="hr-stages" id="hrStages"></div>
+            <div>
+                <div class="hr-meta"><span id="hrCounter">Question 1</span><span id="hrTimer">0:00</span></div>
+                <div class="hr-bar"><div id="hrProgress"></div></div>
+            </div>
+
+            <div class="hr-cam">
+                <div id="hrSecurity" class="hr-ind hr-ok">🔒 Secure</div>
+                <video id="hrVideo" autoplay playsinline muted></video>
+                <canvas id="hrCanvas"></canvas>
+                <div id="hrConfidence" class="hr-ind">🙂 Confidence: --</div>
+            </div>
+
+            <div class="hr-card hr-q">
+                <span id="hrTag" class="hr-tag">Introduction</span>
+                <div id="hrAck"></div>
+                <div id="hrQuestion"></div>
+            </div>
+
+            <textarea id="hrAnswer" placeholder="Speak with the mic, or type your answer here…"></textarea>
+            <div class="hr-btn-row">
+                <button id="hrRecordBtn" class="hr-btn hr-btn-light">🎙 Start Recording</button>
+                <button id="hrSubmitBtn" class="hr-btn hr-btn-primary">✅ Submit Answer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. REPORT (same page) -->
+    <div id="hrReport" class="hr-hidden"></div>
+
+    <div id="hrWarning" class="hr-modal hr-hidden">
+        <div class="hr-modal-box">
+            <h3>⚠️ Security Warning</h3>
+            <p id="hrWarningText"></p>
+            <button id="hrWarningOk" class="hr-btn hr-btn-primary">OK, continue</button>
+            <button id="hrTerminate" class="hr-btn hr-btn-danger">End interview</button>
+        </div>
+    </div>
+
+    <div id="hrFinishOverlay" class="hr-overlay hr-hidden">
+        <div class="hr-spinner"></div>
+        <div>Thank you! Preparing your interview report…</div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const STAGES = ["Introduction", "Resume Deep-Dive", "Technical", "Behavioral", "HR & Closing"];
+    const MONITOR_EVERY_MS = 4000;
+    const MAX_WARNINGS = 1;
+
+    let selectedFile = null, sessionId = null, videoStream = null;
+    let monitorTimer = null, monitoring = false, monitorBusy = false;
+    let warningCount = 0, terminated = false, inProgress = false;
+    let confidenceScores = [], interviewStart = null, timerInterval = null;
+    let mediaRecorder = null, audioChunks = [], micStream = null, isRecording = false, busy = false;
+    let reportInterviewId = null;
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const VIEWS = ["hrUpload", "hrScan", "hrInterviewView", "hrReport"];
+    function show(id) {
+        VIEWS.forEach(v => $(v).classList.toggle("hr-hidden", v !== id));
+        $("hrHeader").classList.toggle("hr-hidden", id !== "hrUpload");
+        const main = document.querySelector(".main-content"); if (main) main.scrollTop = 0;
+    }
+    function setError(msg) { const el = $("hrUploadError"); el.textContent = msg || ""; el.classList.toggle("hr-hidden", !msg); }
+
+    // ===================== UPLOAD =====================
+    const drop = $("hrDrop"), fileInput = $("hrFile");
+    drop.addEventListener("click", () => fileInput.click());
+    drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") fileInput.click(); });
+    ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("hr-drag"); }));
+    ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("hr-drag"); }));
+    drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]); });
+    fileInput.addEventListener("change", () => { if (fileInput.files.length) setFile(fileInput.files[0]); });
+
+    function setFile(f) {
+        setError("");
+        let problem = "";
+        if (!/\.(pdf|docx|txt)$/i.test(f.name)) problem = "Please upload a PDF, DOCX or TXT file.";
+        else if (f.size > 5 * 1024 * 1024) problem = "File is larger than 5 MB.";
+        if (problem) { selectedFile = null; $("hrFileName").textContent = ""; $("hrStartBtn").disabled = true; return setError(problem); }
+        selectedFile = f; $("hrFileName").textContent = "✔ " + f.name; $("hrStartBtn").disabled = false;
+    }
+
+    $("hrStartBtn").addEventListener("click", async () => {
+        if (!selectedFile) return;
+        setError(""); $("hrStartBtn").disabled = true;
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 } } });
+            $("hrVideo").srcObject = videoStream;
+        } catch (e) {
+            $("hrStartBtn").disabled = false;
+            return setError("Camera access is required for the interview. Please allow it and try again.");
+        }
+        show("hrScan");
+        const steps = ["Reading your resume…", "Identifying your skills & projects…", "Preparing your interview…"];
+        let i = 0; $("hrScanText").textContent = steps[0];
+        const stepTimer = setInterval(() => { i = Math.min(i + 1, steps.length - 1); $("hrScanText").textContent = steps[i]; }, 3500);
+        try {
+            const fd = new FormData();
+            fd.append("file", selectedFile); fd.append("role", $("hrRole").value.trim());
+            const data = await (await fetch("/resume/start", { method: "POST", body: fd })).json();
+            clearInterval(stepTimer);
+            if (!data.success) throw new Error(data.error || "Could not start the interview.");
+            begin(data);
+        } catch (e) {
+            clearInterval(stepTimer); stopCamera(); show("hrUpload");
+            $("hrStartBtn").disabled = false; setError(e.message);
+        }
+    });
+
+    // ===================== INTERVIEW =====================
+    function begin(data) {
+        sessionId = data.sessionId; inProgress = true; terminated = false; warningCount = 0; confidenceScores = [];
+        const p = data.profile;
+        $("hrProfile").innerHTML = `<span class="hr-who">👤 ${esc(p.name)}</span><span class="hr-chip">${esc(p.level)}</span>` +
+            `<span class="hr-headline">${esc(p.headline)}</span>` + p.skills.map(s => `<span class="hr-chip">${esc(s)}</span>`).join("");
+        $("hrStages").innerHTML = STAGES.map(s => `<div class="hr-pill">${esc(s)}</div>`).join("");
+        show("hrInterviewView");
+        startMonitoring();
+        interviewStart = Date.now();
+        timerInterval = setInterval(() => {
+            const sec = Math.floor((Date.now() - interviewStart) / 1000);
+            $("hrTimer").textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+        }, 1000);
+        showQuestion(data.question, data.greeting, "");
+    }
+
+    function updateStages(stage) {
+        const idx = STAGES.indexOf(stage);
+        document.querySelectorAll("#hrStages .hr-pill").forEach((el, i) => {
+            el.classList.toggle("hr-active", i === idx); el.classList.toggle("hr-done", i < idx);
+        });
+    }
+
+    async function showQuestion(q, greeting, ack) {
+        updateStages(q.stage);
+        $("hrCounter").textContent = `Question ${q.index} of ${q.total}`;
+        $("hrProgress").style.width = `${((q.index - 1) / q.total) * 100}%`;
+        const tag = $("hrTag");
+        tag.textContent = q.followup ? `${q.stage} · Follow-up` : q.stage;
+        tag.classList.toggle("hr-follow", !!q.followup);
+        $("hrAck").textContent = ack || greeting || "";
+        $("hrAnswer").value = ""; $("hrAnswer").disabled = false;
+        $("hrSubmitBtn").disabled = false; $("hrRecordBtn").disabled = false;
+        speak([greeting, ack, q.text].filter(Boolean).join(" "));
+        const box = $("hrQuestion"); box.textContent = "";
+        for (const ch of q.text) { if (terminated) return; box.textContent += ch; await new Promise(r => setTimeout(r, 15)); }
+    }
+
+    function speak(text) {
+        try {
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.onstart = () => $("hrSpeaking").classList.remove("hr-hidden");
+            u.onend = u.onerror = () => $("hrSpeaking").classList.add("hr-hidden");
+            speechSynthesis.speak(u);
+        } catch (e) { /* speech unsupported: text is still shown */ }
+    }
+
+    $("hrSubmitBtn").addEventListener("click", async () => {
+        if (busy || terminated) return;
+        const answer = $("hrAnswer").value.trim();
+        if (!answer) return alert("Please answer first.");
+        if (isRecording) return alert("Please stop the recording first.");
+        busy = true; speechSynthesis.cancel();
+        $("hrSubmitBtn").disabled = true; $("hrRecordBtn").disabled = true; $("hrAnswer").disabled = true;
+        $("hrSubmitBtn").textContent = "⏳ Interviewer is noting that down…";
+        try {
+            const data = await (await fetch("/resume/answer", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sessionId, answer })
+            })).json();
+            if (!data.success) throw new Error(data.error || "Could not submit the answer.");
+            if (data.done) { $("hrAck").textContent = data.ack || ""; $("hrProgress").style.width = "100%"; await finish(); }
+            else await showQuestion(data.question, "", data.ack);
+        } catch (e) {
+            alert(e.message);
+            $("hrSubmitBtn").disabled = false; $("hrRecordBtn").disabled = false; $("hrAnswer").disabled = false;
+        } finally { busy = false; $("hrSubmitBtn").textContent = "✅ Submit Answer"; }
+    });
+
+    // ===================== RECORDING =====================
+    $("hrRecordBtn").addEventListener("click", async () => {
+        if (terminated) return;
+        const btn = $("hrRecordBtn");
+        if (!isRecording) {
+            try {
+                speechSynthesis.cancel();
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(micStream); audioChunks = [];
+                mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                mediaRecorder.onstop = async () => {
+                    micStream.getTracks().forEach(t => t.stop());
+                    btn.disabled = true; btn.textContent = "⏳ Transcribing…";
+                    await sendAudio();
+                    btn.disabled = false; btn.textContent = "🎙 Start Recording";
+                };
+                mediaRecorder.start(); isRecording = true; btn.textContent = "🛑 Stop Recording";
+            } catch (e) { alert("Microphone access denied: " + e); }
+        } else { mediaRecorder.stop(); isRecording = false; }
+    });
+
+    async function sendAudio() {
+        if (!audioChunks.length) return alert("No audio recorded.");
+        const fd = new FormData();
+        fd.append("file", new Blob(audioChunks, { type: "audio/wav" }), "recording.wav");
+        try {
+            const data = await (await fetch("/transcribe_uploaded_audio", { method: "POST", body: fd })).json();
+            if (data.success) { const b = $("hrAnswer"); b.value = (b.value ? b.value.trim() + " " : "") + (data.text || ""); }
+            else alert("Transcription failed. You can type your answer instead.");
+        } catch (e) { alert("Transcription failed. You can type your answer instead."); }
+    }
+
+    // ===================== CAMERA SECURITY + CONFIDENCE =====================
+    function frame() {
+        const v = $("hrVideo"), c = $("hrCanvas");
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext("2d").drawImage(v, 0, 0);
+        return c.toDataURL("image/jpeg", 0.8);
+    }
+    function setSecurity(cls, text) { const el = $("hrSecurity"); el.className = "hr-ind " + cls; el.textContent = text; }
+    function startMonitoring() { if (monitoring) return; monitoring = true; schedule(); }
+    function stopMonitoring() { monitoring = false; clearTimeout(monitorTimer); }
+    function schedule() { if (monitoring) monitorTimer = setTimeout(tick, MONITOR_EVERY_MS); }
+
+    async function tick() {
+        if (!monitoring || terminated) return;
+        if (monitorBusy || !videoStream || !$("hrVideo").videoWidth) return schedule();
+        monitorBusy = true;
+        try {
+            let fd = new FormData(); fd.append("face_image", frame());
+            const r1 = await (await fetch("/monitor_interview_face", { method: "POST", body: fd })).json();
+            if (r1.success) setSecurity("hr-ok", "🔒 Secure");
+            else if (r1.action === "multiple_faces") { setSecurity("hr-bad", "⚠️ Multiple Faces"); monitorBusy = false; return violation(r1.message); }
+            else if (r1.action === "terminate") { monitorBusy = false; return terminate("Session expired"); }
+            else setSecurity("hr-warn", "⚠️ Warning");
+
+            fd = new FormData(); fd.append("face_image", frame());
+            const r2 = await (await fetch("/analyze_confidence", { method: "POST", body: fd })).json();
+            if (r2.success && r2.confidence) {
+                const c = r2.confidence; confidenceScores.push(c);
+                const emoji = c >= 80 ? "😄" : c >= 60 ? "🙂" : c >= 40 ? "😕" : "😰";
+                const el = $("hrConfidence");
+                el.textContent = `${emoji} Confidence: ${c}%`;
+                el.style.color = c >= 70 ? "#059669" : c >= 50 ? "#d97706" : "#dc2626";
+            }
+        } catch (e) { console.error("Monitoring error:", e); }
+        monitorBusy = false; schedule();
+    }
+
+    function violation(message) {
+        stopMonitoring(); warningCount++;
+        if (warningCount > MAX_WARNINGS) return terminate("Multiple security violations detected. Interview terminated.");
+        $("hrWarningText").textContent = `${message}\n\nThis is warning ${warningCount} of ${MAX_WARNINGS}. Make sure only you are visible in the camera.`;
+        $("hrWarning").classList.remove("hr-hidden");
+    }
+    $("hrWarningOk").addEventListener("click", () => { $("hrWarning").classList.add("hr-hidden"); setTimeout(startMonitoring, 4000); });
+    $("hrTerminate").addEventListener("click", () => terminate("Interview ended."));
+
+    function stopCamera() { if (videoStream) { videoStream.getTracks().forEach(t => t.stop()); videoStream = null; } }
+
+    function cleanup() {
+        stopMonitoring(); stopCamera(); clearInterval(timerInterval);
+        try { speechSynthesis.cancel(); } catch (e) {}
+        if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+        isRecording = false; inProgress = false;
+    }
+
+    function resetUI() {
+        selectedFile = null; sessionId = null; busy = false; terminated = false; reportInterviewId = null;
+        fileInput.value = ""; $("hrFileName").textContent = ""; $("hrRole").value = "";
+        $("hrStartBtn").disabled = true; setError("");
+        $("hrWarning").classList.add("hr-hidden"); $("hrFinishOverlay").classList.add("hr-hidden");
+        $("hrQuestion").textContent = ""; $("hrAck").textContent = ""; $("hrProgress").style.width = "0";
+        $("hrTimer").textContent = "0:00"; $("hrSubmitBtn").textContent = "✅ Submit Answer";
+        $("hrRecordBtn").textContent = "🎙 Start Recording";
+        const conf = $("hrConfidence"); conf.textContent = "🙂 Confidence: --"; conf.style.color = "";
+        setSecurity("hr-ok", "🔒 Secure");
+        show("hrUpload");
+    }
+
+    function terminate(reason) {
+        terminated = true; cleanup(); alert(reason); resetUI();
+    }
+
+    // ===================== FINISH + REPORT (same page) =====================
+    async function finish() {
+        stopMonitoring(); stopCamera(); clearInterval(timerInterval);
+        try { speechSynthesis.cancel(); } catch (e) {}
+        $("hrFinishOverlay").classList.remove("hr-hidden");
+        const sec = Math.floor((Date.now() - interviewStart) / 1000);
+        const duration = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+        const confidence = confidenceScores.length ? Math.round(confidenceScores.reduce((a, b) => a + b, 0) / confidenceScores.length) : 50;
+        try {
+            const data = await (await fetch("/resume/finish", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ sessionId, duration, confidence })
+            })).json();
+            if (!data.success) throw new Error(data.error || "Could not generate the report.");
+            reportInterviewId = data.interviewId; inProgress = false;
+            renderReport(data.report);
+            loadHistory();
+        } catch (e) {
+            alert(e.message); cleanup(); resetUI();
+        } finally { $("hrFinishOverlay").classList.add("hr-hidden"); }
+    }
+
+    function renderReport(r) {
+        const c = r.candidate || {};
+        const vc = r.verdict === "Strong Fit" ? "hr-strong" : r.verdict === "Potential Fit" ? "hr-potential" : "hr-needs";
+        const list = (arr, cls) => (arr || []).map(p => `<li class="${cls || ""}">${esc(p)}</li>`).join("");
+        const stageRows = (r.stageScores || []).map(s =>
+            `<div class="hr-stage-row"><div class="hr-lbl">${esc(s.stage)}</div><div class="hr-bar"><div style="width:${Number(s.score) || 0}%"></div></div><div class="hr-val">${esc(s.score)}%</div></div>`).join("");
+        const qa = (r.turns || []).map((t, i) =>
+            `<details class="hr-qa"><summary><span>Q${i + 1}. ${esc(t.question)}</span><span class="hr-s">${esc(t.score)}/10</span></summary>
+             <div class="hr-qa-body"><span class="hr-stg">${esc(t.stage)}</span><div class="hr-a">${esc(t.answer)}</div><div>💬 ${esc(t.note)}</div></div></details>`).join("");
+
+        $("hrReport").innerHTML = `
+          <div class="hr-report">
+            <div class="hr-report-head"><h2>Interview Performance Report</h2><p>HR Interview · Resume Based</p></div>
+            <div class="hr-report-body">
+              <div class="hr-cand"><div class="hr-n">${esc(c.name || "")}</div><div class="hr-h">${esc(c.headline || "")}</div>
+                ${(c.skills || []).map(s => `<span class="hr-chip">${esc(s)}</span>`).join("")}</div>
+              <div class="hr-row"><span>Interview Date:</span><span>${esc(r.date)}</span></div>
+              <div class="hr-row"><span>Duration:</span><span>${esc(r.duration)}</span></div>
+              <div class="hr-row"><span>Questions Answered:</span><span>${esc(r.totalQuestions)}</span></div>
+              <div class="hr-scores">
+                <div class="hr-score"><h4>Confidence</h4><div>${esc(r.confidence)}%</div></div>
+                <div class="hr-score"><h4>Accuracy</h4><div>${esc(r.accuracy)}%</div></div>
+                <div class="hr-score"><h4>Overall Score</h4><div>${esc(r.overallScore)}%</div></div>
+              </div>
+              <div style="text-align:center;margin-bottom:22px"><span class="hr-verdict ${vc}">${esc(r.verdict)}</span></div>
+              <div class="hr-summary"><h3>📊 Overall Performance Summary</h3><p>${esc(r.overallSummary)}</p>
+                ${r.resumeFeedback ? `<p><strong>Resume vs. answers:</strong> ${esc(r.resumeFeedback)}</p>` : ""}</div>
+              ${stageRows ? `<div class="hr-sec"><h3>📈 Stage-wise Performance</h3>${stageRows}</div>` : ""}
+              <div class="hr-sec"><h3>🌟 Your Best Points</h3><ul class="hr-list">${list(r.bestPoints)}</ul></div>
+              <div class="hr-sec"><h3>⚠️ Areas for Improvement</h3><ul class="hr-list">${list(r.laggingPoints, "hr-lag")}</ul></div>
+              <div class="hr-sec"><h3>💡 Recommendations</h3><ul class="hr-list">${list(r.recommendations, "hr-rec")}</ul></div>
+              ${qa ? `<div class="hr-sec"><h3>📝 Question-by-Question Review</h3>${qa}</div>` : ""}
+              <div class="hr-actions">
+                <button class="hr-btn hr-btn-light" id="hrPdfBtn">📥 Download PDF</button>
+                <button class="hr-btn hr-btn-light" id="hrAgainBtn">← All HR Reports / New Interview</button>
+                <button class="hr-btn hr-btn-primary" id="hrDashBtn">✅ Back to Dashboard</button>
+              </div>
+            </div>
+          </div>`;
+        $("hrPdfBtn").onclick = downloadPDF;
+        $("hrAgainBtn").onclick = () => { cleanup(); resetUI(); history.replaceState(null, "", "#hr-interview"); loadHistory(); };
+        $("hrDashBtn").onclick = () => { window.location.href = "/index"; };
+        show("hrReport");
+    }
+
+    async function downloadPDF() {
+        try {
+            const res = await fetch(`/download_report_pdf?id=${reportInterviewId}`);
+            if (!res.ok) throw new Error("Failed");
+            const url = URL.createObjectURL(await res.blob());
+            const a = document.createElement("a");
+            a.href = url; a.download = `interview_report_${reportInterviewId}.pdf`;
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        } catch (e) { alert("Failed to download PDF"); }
+    }
+
+    // ===================== PAST HR REPORTS (this page) =====================
+    async function loadHistory() {
+        const box = $("hrHistory");
+        try {
+            const data = await (await fetch("/resume/history")).json();
+            const items = data.interviews || [];
+            if (!items.length) { box.innerHTML = '<div class="hr-hist-empty">No HR interviews yet. Upload your resume above to take your first one.</div>'; return; }
+            box.innerHTML = items.map(i => {
+                const vc = i.verdict === "Strong Fit" ? "hr-strong" : i.verdict === "Potential Fit" ? "hr-potential" : "hr-needs";
+                const title = i.role ? "HR Interview · " + i.role : "HR Interview";
+                return `<div class="hr-hist-row" data-id="${esc(i.id)}">
+                    <div class="hr-hist-main"><div class="hr-hist-title">${esc(title)}</div>
+                      <div class="hr-hist-sub">${esc(i.date)} · ${esc(i.duration)} · ${esc(i.totalQuestions)} questions</div></div>
+                    ${i.verdict ? `<span class="hr-verdict ${vc}">${esc(i.verdict)}</span>` : ""}
+                    <div class="hr-hist-score">${esc(i.overallScore)}%</div>
+                    <button class="hr-btn hr-btn-primary" style="padding:8px 16px">View Report</button>
+                  </div>`;
+            }).join("");
+            box.querySelectorAll(".hr-hist-row").forEach(row => row.addEventListener("click", () => openReport(row.dataset.id)));
+        } catch (e) { box.innerHTML = '<div class="hr-hist-empty">Could not load your reports.</div>'; }
+    }
+
+    async function openReport(id) {
+        try {
+            const data = await (await fetch("/resume/report?id=" + encodeURIComponent(id))).json();
+            if (!data.success) throw new Error(data.error || "Could not load the report.");
+            reportInterviewId = data.interviewId;
+            renderReport(data.report);
+        } catch (e) { alert(e.message); }
+    }
+
+    function routeHash() {
+        const h = location.hash;
+        const item = document.querySelector('.nav-item[data-page="hr-interview"]');
+        if (!item) return;
+        if (h === "#hr-interview" || h.indexOf("#hr-report=") === 0) {
+            if (!$("hr-interview").classList.contains("active")) item.click();
+            if (h.indexOf("#hr-report=") === 0 && !inProgress) openReport(h.slice("#hr-report=".length));
+        }
+    }
+    window.addEventListener("hashchange", routeHash);
+
+    // If the user clicks another sidebar item mid-interview, end it cleanly (camera/mic/voice off).
+    let wasActive = false;
+    new MutationObserver(() => {
+        const active = $("hr-interview").classList.contains("active");
+        if (!active && inProgress) { cleanup(); resetUI(); }
+        if (!active && wasActive && location.hash.indexOf("#hr-") === 0) history.replaceState(null, "", location.pathname + location.search);
+        if (active && !wasActive && !inProgress && location.hash.indexOf("#hr-report=") !== 0) {
+            // opening the HR page from the sidebar: start on the upload screen with the reports list
+            if (!reportInterviewId) loadHistory(); else { resetUI(); loadHistory(); }
+        }
+        wasActive = active;
+    }).observe($("hr-interview"), { attributes: true, attributeFilter: ["class"] });
+
+    window.addEventListener("beforeunload", () => { stopMonitoring(); stopCamera(); });
+
+    // /index#hr-interview and /index#hr-report=<id> open this page directly
+    routeHash();
+})();
+</script>
