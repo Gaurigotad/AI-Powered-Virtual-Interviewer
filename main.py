@@ -34,7 +34,7 @@ AudioSegment.converter = which("ffmpeg")
 os.environ['TF_CPP_MIN_LOG_LEVEL'] = '3'
 
 # -------------------- Configuration -------------------- #
-GEMINI_API_KEY = "AIzaSyB-NTYDdXMv3Jg9nYh_qR9QZ-gLdjcMUWU"
+GEMINI_API_KEY = "GEMINI_API_KEY"
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel("gemini-2.5-flash")
 
@@ -47,7 +47,7 @@ templates = Jinja2Templates(directory="templates")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # -------------------- MongoDB Connection -------------------- #
-client = MongoClient("mongodb+srv://interviewer_user:ai12@interviewer.p0ysyj5.mongodb.net/")
+client = MongoClient("MONGODB_URI")
 mydb = client["interviewer"]
 mycollection = mydb["registered"]
 collection = mydb["questions"]
