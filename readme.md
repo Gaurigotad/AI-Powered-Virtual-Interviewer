@@ -43,11 +43,17 @@ Built with **FastAPI**, **DeepFace**, **Google Gemini**, and **MongoDB**.
 interviewer/
 ├── main.py                  # FastAPI app: routes, face verification, AI evaluation, PDF generation
 ├── requirements.txt
+├── .env
+├── .gitignore
+├── readme.md
+├── resume_interview.py
 ├── static/
 │   ├── model.glb             # 3D interviewer avatar
 │   └── face_images/           # Stored face verification images
 └── templates/
     ├── login.html
+    ├── hr_interview_page.html
+    ├── resume_interview.html
     ├── register.html
     ├── verify_face.html
     ├── index.html

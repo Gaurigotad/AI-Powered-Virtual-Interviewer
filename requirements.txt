@@ -18,6 +18,7 @@ starlette
 pyaudio
 gtts
 tf-keras
+python-dotenv
 
 # Add these to your requirements.txt file
 
